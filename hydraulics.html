@@ -506,9 +506,11 @@
     const applGpm = noz.gpm * branches;   // flow through the appliance
     const ap = appl.over && applGpm > appl.over.gpm ? appl.over.psi : appl.psi;
     const elFt = line.elevationFt || 0;
-    // A floor number means a building: 5 psi for every floor above the ground floor
-    const floorsUp = line.floor ? line.floor - 1 : 0;
-    const el = line.floor ? floorsUp * REF.elevation.psiPerFloor : elFt * REF.elevation.psiPerFoot;
+    // A floor number means a building: 5 psi for every floor above the ground floor,
+    // and `basement: n` is n floors below it, subtracted
+    const inBuilding = !!(line.floor || line.basement);
+    const floorsUp = line.basement ? -line.basement : line.floor ? line.floor - 1 : 0;
+    const el = inBuilding ? floorsUp * REF.elevation.psiPerFloor : elFt * REF.elevation.psiPerFoot;
     // Relay: the next engine is in service, so this pump only feeds its intake. No nozzle pressure,
     // FL on the line between the engines at the downstream flow, plus pump-to-pump. Nothing past that engine counts.
     const np = line.relay ? 0 : noz.np;
@@ -535,6 +537,8 @@
           : `AP ${fmt(ap)} psi (${appl.label.toLowerCase()})`,
         line.relay && !elFt
           ? `EL 0 psi: ${line.relay} sits at grade. Any elevation past ${line.relay} is ${line.relay}'s to pump.`
+          : line.basement
+            ? `EL = ${line.basement} floor${line.basement === 1 ? '' : 's'} below ground × ${REF.elevation.psiPerFloor} = −${fmt(-el)} psi (the nozzle is below the pump, so elevation is subtracted)`
           : line.floor
             ? `EL = ${floorsUp} floor${floorsUp === 1 ? '' : 's'} above ground × ${REF.elevation.psiPerFloor} = ${fmt(el)} psi (floor ${line.floor}; the ground floor counts as 0)`
             : `EL = ${fmt(elFt)}′ × ${REF.elevation.psiPerFoot} = ${fmt(el)} psi${elFt < 0 ? ' (below grade)' : elFt > 0 ? ' (above grade)' : ''}`,
@@ -693,7 +697,120 @@
         tip: [1490, 40], stream: 'arc', arc: { c: [60, -30], end: [130, -12] }, mask: '600,300 982,300 982,480 600,480',
       }],
     },
+    {
+      id: 'e14', title: 'Evolution 14', sub: 'E151: 350′ 1¾″ smooth bore, and 200′ 2½″ to a gated wye with two 150′ 1¾″', image: 'scene-wye-sb.jpg',
+      lines: [{
+        name: 'Line 1', desc: '350′ 1¾″ · smooth bore',
+        length: 350, size: '1.75', nozzle: 'sb-175', appliance: 'none', elevationFt: 0,
+        path: 'M 742 268 L 701 319 L 649 358 L 563 374 L 481 373 L 422 362 L 351 344 L 287 314 L 244 286 L 224 268',
+        tip: [98, 222], flip: true, mask: '125,175 240,175 240,340 125,340',
+      }, {
+        name: 'Wye line', desc: '200′ 2½″ → gated wye → two 150′ 1¾″ · smooth bores',
+        hose: [{ length: 200, size: '2.5', trunk: true }, { length: 150, size: '1.75' }], branches: 2, nozzle: 'sb-175', appliance: 'gated-wye', elevationFt: 0,
+        path: 'M 1194 333 L 1251 398 L 1352 463 L 1434 522 L 1461 598 L 1425 645 L 1380 700 L 1300 730 L 1227 730 L 1180 748 M 1150 760 L 1050 775 L 900 790 L 750 785 L 600 786 L 450 770 L 350 741 L 288 713 L 232 690',
+        tip: [132, 665], flip: true, mask: '165,610 300,610 300,815 165,815',
+      }],
+    },
+    {
+      id: 'e15', title: 'Evolution 15', sub: 'E152 relaying 200′ of 4″ to E150, which flows a 2″ tip deck gun', image: 'scene-relay-e150.jpg',
+      lines: [{
+        name: 'E152 to E150', desc: 'relay · 200′ of 4″ · E150 flowing a 2″ tip',
+        length: 200, size: '4', nozzle: 'tip-2', relay: 'E150', appliance: 'pump-to-pump', elevationFt: 0,
+        // E152's 200′ to E150's intake, then E150's waterway up to the deck gun
+        path: 'M 871 392 L 850 415 L 852 445 L 870 475 L 900 500 L 964 510 L 1018 532 L 1066 545 L 1130 565 L 1198 581 L 1271 585 L 1331 571 L 1378 542 L 1420 515 L 1440 480 L 1448 450 M 1500 395 L 1530 375 L 1562 362',
+        tip: [1565, 360], stream: 'arc', arc: { c: [140, -150], end: [60, -340] }, mask: '0,0 0,0 0,0',
+      }],
+    },
+    {
+      id: 'e16', title: 'Evolution 16', sub: 'E158 standpipe: 200′ 2½″ to the FDC, 75′ 1¾″ smooth bore in the basement', image: 'scene-basement.jpg',
+      lines: [{
+        name: 'Standpipe line', desc: '200′ 2½″ to the FDC → riser down → 75′ 1¾″ in the basement · smooth bore',
+        hose: [{ length: 200, size: '2.5' }, { length: 75, size: '1.75' }], nozzle: 'sb-175', appliance: 'none', basement: 1,
+        // 2½″ from the panel to the FDC, down the riser, then the 1¾″ across the basement
+        path: 'M 417 391 L 447 434 L 522 467 L 601 480 L 700 493 L 801 498 L 871 478 L 910 463 M 923 469 L 924 573 L 925 650 L 923 714 L 928 744 M 933 757 L 999 791 L 1093 813 L 1200 839 L 1278 853 L 1330 845',
+        tip: [1372, 830], streamScale: .45, mask: '1285,795 1345,795 1350,875 1285,875',
+      }],
+    },
+    {
+      id: 'e17', title: 'Evolution 17', sub: 'E151, fed by E150, supplying a ladder through two 100′ 4″ lines, fog nozzle 60′ up', image: 'scene-chain-e150.jpg',
+      lines: [{
+        name: 'E151 to ladder', desc: 'two 100′ 4″ supply lines · fog master stream, 60′ up · the ladder has no pump',
+        length: 100, size: '4', supplyLines: 2, nozzle: 'fog-master', appliance: 'ladder', elevationFt: 60,
+        // both 100′ lines from E151 to the ladder's inlet, then the waterway up the ladder; E150's 250′ is E151's supply
+        path: 'M 1149 527 L 1194 509 L 1242 466 L 1268 421 L 1284 391 M 1149 549 L 1220 539 L 1259 512 L 1289 470 L 1304 405 M 1240 290 L 1350 220 L 1450 150 L 1540 100 L 1598 75',
+        tip: [1602, 72], stream: 'arc', arc: { c: [50, -25], end: [120, -5] }, mask: '0,0 0,0 0,0',
+      }],
+    },
+    {
+      id: 'e18', title: 'Evolution 18', sub: 'E151 deck gun, 2″ tip, plus 200′ 1¾″ smooth bore', image: 'scene-deckgun2.jpg',
+      lines: [{
+        name: 'Deck gun', desc: '2″ smooth bore tip, piped on the engine',
+        noHose: true, nozzle: 'tip-2', appliance: 'stang-gun', elevationFt: 0,
+        path: 'M 560 445 L 600 380 L 625 330 L 655 300',
+        tip: [672, 290], stream: 'arc', arc: { c: [300, -150], end: [700, -60] }, mask: '0,0 0,0 0,0',
+      }, {
+        name: 'Handline', desc: '200′ 1¾″ · smooth bore',
+        length: 200, size: '1.75', nozzle: 'sb-175', appliance: 'none', elevationFt: 0,
+        path: 'M 541 476 L 522 520 L 520 571 L 559 615 L 650 633 L 800 629 L 950 639 L 1069 673 L 1200 700 L 1301 728 L 1382 706 L 1430 662 L 1493 609 L 1560 592',
+        tip: [1632, 550], mask: '1490,575 1600,565 1605,690 1495,690',
+      }],
+    },
+    {
+      id: 'e19', title: 'Evolution 19', sub: 'E150: 200′ 2½″ smooth bore', image: 'scene-sb250.jpg',
+      lines: [{
+        name: 'Line 1', desc: '200′ 2½″ · smooth bore',
+        length: 200, size: '2.5', nozzle: 'sb-250', appliance: 'none', elevationFt: 0,
+        path: 'M 783 385 L 765 440 L 715 505 L 600 542 L 500 550 L 400 544 L 300 526 L 220 492 L 168 459 L 133 425',
+        tip: [42, 375], flip: true, mask: '95,330 200,330 200,540 95,540',
+      }],
+    },
+    {
+      id: 'e20', title: 'Evolution 20', sub: 'E159 supplying a ladder through 250′ of 4″, fog nozzle 100′ up', image: 'scene-ladder-fog.jpg',
+      lines: [{
+        name: 'E159 to ladder', desc: '250′ 4″ · fog master stream, 100′ up',
+        length: 250, size: '4', nozzle: 'fog-master', appliance: 'ladder', elevationFt: 100,
+        path: 'M 1095 703 L 1083 723 L 1030 740 L 980 758 L 920 781 L 850 772 L 783 762 L 709 752 L 621 739 L 560 735 L 507 728 L 460 701 L 449 687 M 465 565 L 380 400 L 300 260 L 200 140 L 140 95',
+        tip: [108, 86], stream: 'arc', arc: { c: [-60, -10], end: [-90, 60] }, mask: '0,0 0,0 0,0',
+      }],
+    },
+    {
+      id: 'e21', title: 'Evolution 21', sub: 'E157 relaying 100′ + 300′ of 4″ to E153, which flows a 1¾″ tip deck gun', image: 'scene-relay-e153.jpg',
+      lines: [{
+        name: 'E157 to E153', desc: 'relay · 400′ of 4″ · E153 flowing a 1¾″ tip',
+        hose: [{ length: 100, size: '4' }, { length: 300, size: '4' }], nozzle: 'tip-175', relay: 'E153', appliance: 'pump-to-pump', elevationFt: 0,
+        // E157's 100′ to the junction at the hydrant, the 300′ on to E153, then E153's waterway up to the deck gun
+        path: 'M 1340 528 L 1361 557 L 1370 591 L 1370 626 L 1360 660 L 1340 690 L 1311 715 L 1284 738 L 1253 756 L 1219 770 L 1184 780 L 1148 787 L 1112 791 L 1076 792 L 1040 790 L 1004 785 L 968 779 L 932 771 L 905 768 M 878 728 L 845 735 L 800 752 L 740 762 L 704 770 L 668 773 L 632 775 L 595 775 L 559 773 L 523 770 L 487 765 L 451 759 L 415 751 L 379 742 L 344 731 L 309 719 L 275 704 L 242 688 L 212 667 L 184 643 L 166 611 L 172 575 L 197 549 L 228 530 L 261 516 L 295 504 L 329 494 L 364 484 L 398 473 L 431 460 L 462 441 L 483 412 L 484 376 L 470 342 L 455 316 M 325 200 L 335 170 L 345 145',
+        tip: [348, 128], stream: 'arc', arc: { c: [150, -100], end: [380, -30] }, mask: '0,0 0,0 0,0',
+      }],
+    },
+    {
+      id: 'e22', title: 'Evolution 22', sub: 'E156: 350′ 1¾″ penetrating nozzle, and 200′ 2½″ to a gated wye with two 150′ 1¾″', image: 'scene-wye-pen.jpg',
+      lines: [{
+        name: 'Line 1', desc: '350′ 1¾″ · penetrating nozzle',
+        length: 350, size: '1.75', nozzle: 'penetrating', appliance: 'none', elevationFt: 0,
+        path: 'M 960 300 L 993 326 L 986 360 L 957 382 L 924 397 L 889 408 L 854 418 L 818 426 L 782 432 L 745 437 L 709 440 L 673 442 L 637 443 L 600 442 L 564 441 L 528 440 L 492 437 L 455 434 L 419 430 L 382 426 L 346 421 L 310 415 L 274 409 L 238 403 L 202 396 L 171 389',
+        tip: [48, 345], flip: true, streamScale: .35, mask: '85,315 180,315 180,465 85,465',
+      }, {
+        name: 'Wye line', desc: '200′ 2½″ → gated wye → two 150′ 1¾″ · smooth bores',
+        hose: [{ length: 200, size: '2.5', trunk: true }, { length: 150, size: '1.75' }], branches: 2, nozzle: 'sb-175', appliance: 'gated-wye', elevationFt: 0,
+        path: 'M 1300 120 L 1299 153 L 1308 180 L 1318 210 L 1314 240 L 1328 261 L 1351 288 L 1373 315 L 1402 336 L 1436 349 L 1464 368 L 1484 398 L 1493 432 L 1486 469 L 1471 502 L 1447 529 L 1418 551 L 1387 570 L 1354 584 L 1322 612 M 1275 625 L 1230 628 L 1180 638 L 1130 650 L 1080 660 L 1040 662 L 1000 660 L 964 653 L 927 657 L 891 658 L 855 660 L 818 660 L 781 659 L 744 656 L 707 652 L 671 646 L 635 639 L 599 631 L 563 621 L 528 610 L 492 601 L 456 592 L 421 586 L 400 584 M 1282 642 L 1247 660 L 1210 678 L 1170 700 L 1130 718 L 1090 735 L 1045 750 L 1007 760 L 972 768 L 937 776 L 902 783 L 867 790 L 831 795 L 796 799 L 760 802 L 724 804 L 688 804 L 652 803 L 616 802 L 579 801 L 542 800 L 505 798 L 469 795 L 445 795',
+        tips: [[298, 578], [308, 775]], flip: true, streamScale: .7, masks: ['300,520 425,520 425,670 300,670', '300,700 450,700 450,890 300,890'],
+      }],
+    },
   ];
+  // The evolutions come up in a different order every session. The order is kept for the
+  // session so a reload does not reshuffle mid-drill; a new tab or a new visit does.
+  (() => {
+    const ids = SCENARIOS.map(s => s.id);
+    let order = null;
+    try { order = JSON.parse(sessionStorage.getItem('pump-order') || 'null'); } catch (e) {}
+    if (!order || order.length !== ids.length || order.some(id => !ids.includes(id))) {
+      order = ids.slice();
+      for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
+      try { sessionStorage.setItem('pump-order', JSON.stringify(order)); } catch (e) {}
+    }
+    SCENARIOS.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+  })();
   const IMG_W = 1672, IMG_H = 941;
   const TERMS = [
     { key: 'np', label: 'NP', desc: 'Nozzle pressure', op: '' },
@@ -776,7 +893,7 @@
           <circle class="mist m2" cx="${m2x}" cy="${m2y}" r="${L * .095}" fill="url(#g-mist)"/>
           <circle class="mist m3" cx="${m3x}" cy="${m3y}" r="${L * .06}" fill="url(#g-mist)"/>
         </g>`; })() : `
-        <g class="stream" transform="translate(${tip[0]},${tip[1]}) scale(${l.streamScale || 1})">
+        <g class="stream" transform="translate(${tip[0]},${tip[1]}) scale(${(l.flip ? -1 : 1) * (l.streamScale || 1)}, ${l.streamScale || 1})">
           <path d="M 0 -4 C 60 -22, 140 -48, 225 -70 L 225 42 C 140 22, 60 8, 0 6 Z" fill="url(#g-stream)"/>
           <path class="drop" d="M 4 -1 C 70 -18, 150 -44, 225 -62" stroke="#FFFFFF" stroke-width="4" fill="none" stroke-linecap="round" opacity=".95"/>
           <path class="drop d2" d="M 4 3 C 70 -6, 150 -22, 225 -30" stroke="#DDF1FD" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".85"/>
@@ -817,7 +934,7 @@
         const id = `${t.key}-${i}`;
         html += `<div class="term">
           <span class="op" aria-hidden="true">${t.op}</span>
-          <label for="${id}"><b>${t.label}</b><small>${t.key === 'el' && l.floor ? 'Elevation, 5 psi per floor' : t.desc}</small></label>
+          <label for="${id}"><b>${t.label}</b><small>${t.key === 'el' && (l.floor || l.basement) ? 'Elevation, 5 psi per floor' : t.desc}</small></label>
           <input id="${id}" data-line="${i}" data-key="${t.key}" type="number" inputmode="decimal" step="any" placeholder="psi" autocomplete="off">
         </div>`;
       });
@@ -958,16 +1075,16 @@
     current = SCENARIOS[i];
     solved = current.lines.map(solve);
     tabsEl.querySelectorAll('.tab').forEach((t, j) => t.setAttribute('aria-selected', String(j === i)));
-    $('progress').innerHTML = `<span>${esc(current.title)} of ${SCENARIOS.length}</span><small>${esc(current.sub)}</small>` +
+    $('progress').innerHTML = `<span>Evolution ${i + 1} of ${SCENARIOS.length}</span><small>${esc(current.sub)}</small>` +
       `<span class="dots" aria-hidden="true">${SCENARIOS.map((_, j) => `<i class="${j < i ? 'done' : j === i ? 'now' : ''}"></i>`).join('')}</span>`;
     layout.classList.toggle('multi', current.lines.length > 1);
     buildScene(current);
     buildPanel(current);
     const nextIdx = (i + 1) % SCENARIOS.length, prevIdx = (i - 1 + SCENARIOS.length) % SCENARIOS.length;
     const nxt = SCENARIOS[nextIdx], prv = SCENARIOS[prevIdx];
-    $('next').innerHTML = `<span>Next evolution<br><small>${esc(nxt.title)} · ${esc(nxt.sub)}</small></span><span class="arrow">→</span>`;
+    $('next').innerHTML = `<span>Next evolution<br><small>${esc(nxt.sub)}</small></span><span class="arrow">→</span>`;
     $('next').onclick = () => { load(nextIdx); window.scrollTo({ top: 0, behavior: 'smooth' }); };
-    $('prev').innerHTML = `<span>Previous evolution<br><small>${esc(prv.title)} · ${esc(prv.sub)}</small></span><span class="arrow">←</span>`;
+    $('prev').innerHTML = `<span>Previous evolution<br><small>${esc(prv.sub)}</small></span><span class="arrow">←</span>`;
     $('prev').onclick = () => { load(prevIdx); window.scrollTo({ top: 0, behavior: 'smooth' }); };
     reset();
   }

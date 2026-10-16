@@ -60,6 +60,22 @@ The user enters every value for each line. The app totals the PDP live. Pressing
 | 11 · Wye line | 200′ 2½″ to a gated wye, two 150′ 1¾″ smooth bores (320 gpm through the wye) | 50 | 101 | 0 | 0 | **151** |
 | 12 | E154: 400′ 4″ up 30′ to a Blitz with low pressure fog (55 psi, 500 gpm) | 55 | 20 | 0 | 15 | **90** |
 | 13 | E151 supplying a ladder through two 100′ 4″ lines, fog master stream (1000 gpm) 60′ up | 100 | 5 | 40 | 30 | **175** |
+| 14 · Line 1 | E151: 350′ 1¾″ smooth bore | 50 | 133 | 0 | 0 | **183** |
+| 14 · Wye line | 200′ 2½″ to a gated wye, two 150′ 1¾″ smooth bores | 50 | 101 | 0 | 0 | **151** |
+| 15 | E152 relaying 200′ of 4″ to E150, which flows a 2″ tip deck gun (1000 gpm) | 0 | 45 | 20 | 0 | **65** |
+| 16 | E158 standpipe: 200′ 2½″ to the FDC, 75′ 1¾″ smooth bore one floor below grade | 50 | 40.5 | 0 | −5 | **85.5** |
+| 17 | E151, fed by E150 through 250′ of 4″, supplying a ladder through two 100′ 4″ lines, fog master stream 60′ up | 100 | 5 | 40 | 30 | **175** |
+| 18 · Deck gun | 2″ tip on E151, no hose, Stang gun | 80 | 0 | 25 | 0 | **105** |
+| 18 · Handline | 200′ 1¾″ smooth bore | 50 | 76 | 0 | 0 | **126** |
+| 19 | E150: 200′ 2½″ smooth bore (300 gpm) | 50 | 40 | 0 | 0 | **90** |
+| 20 | E159 supplying a ladder through 250′ of 4″, fog master stream 100′ up | 100 | 56.25 | 40 | 50 | **246.25** |
+| 21 | E157 relaying 100′ + 300′ of 4″ to E153, which flows a 1¾″ tip deck gun (800 gpm) | 0 | 56 | 20 | 0 | **76** |
+| 22 · Line 1 | E156: 350′ 1¾″ to a penetrating nozzle | 100 | 64.75 | 0 | 0 | **164.75** |
+| 22 · Wye line | 200′ 2½″ to a gated wye, two 150′ 1¾″ smooth bores | 50 | 101 | 0 | 0 | **151** |
+
+The evolutions come up in a random order each session. The order is kept for the session so a reload does not reshuffle mid-drill; a new tab or a new visit gets a new order. Evolution numbers in the app are positions in that session's order, not the fixed numbers in this table.
+
+Evolution 16: the nozzle is one floor below the pump, so elevation is subtracted: 5 psi per floor below ground. Evolutions 15 and 21 are relays: the pumping engine's PDP covers only the hose to the next engine's intake plus 20 psi pump to pump; the deck gun's nozzle pressure and Stang gun are the receiving engine's to pump. Evolution 17: E150's 250′ supply line is E151's intake and does not count toward E151's PDP.
 
 Evolution 11: the wye trunk carries both branches, 2 × 160 = 320 gpm, so the 2½″ loses (320 × 1) ÷ 10 − 10 = 22 per 100′, 44 for 200′; one 150′ branch adds 57. The wye is under 350 gpm, so no appliance loss. Engine PDP is the penetrating nozzle line, 164.75 (165 grades correct).
 
@@ -82,7 +98,7 @@ Encoded in the `REF` object in `hydraulics.html`, from the Glendale hydraulics s
 - Handline friction loss: FL/100′ = (GPM × HS) ÷ 10 − 10, with HS = 3 for 1¾″ and 1 for 2½″.
 - Master stream / supply line friction loss: FL/100′ = Q × (Q − 1) ÷ HS, Q = gpm ÷ 100, HS = 4 for 4″. A line with `size: '4'` uses this formula automatically.
 - Elevation by height: EL = feet of elevation × 0.5 psi, added above the pump and subtracted below.
-- Elevation in a building (`floor: 3` on a line): 5 psi per floor above the ground floor, so the 3rd floor is 10 psi.
+- Elevation in a building (`floor: 3` on a line): 5 psi per floor above the ground floor, so the 3rd floor is 10 psi. `basement: 1` is one floor below ground, −5 psi.
 - Two supply lines to the same appliance (`supplyLines: 2` on a line) split the flow: FL is figured for one line at half the gpm and added once.
 - More than one line flowing: the engine's PDP is the highest line's PDP; the rest gate down.
 - Series hose (`hose: [{length, size}, …]` on a line): FL is figured per section at the line's gpm and summed.
@@ -95,7 +111,7 @@ The answers are computed from these tables, not hard-coded, so adding a line wit
 
 ## Running it
 
-Open `index.html` in a browser and pick a drill. There is no build step and no dependencies beyond Google Fonts. Keep the `scene-*.jpg` files next to it; each is a reference photo with the attack line recolored yellow and any spray removed, and the page draws the water and spray as SVG over it.
+Open `index.html` in a browser and pick a drill. There is no build step and no dependencies beyond Google Fonts. Keep the `scene-*.jpg` files next to it; each is a rendered scene with the attack lines drawn in red or orange and the supply in yellow, and the page draws the water and spray as SVG over it. A line whose nozzle points left carries `flip: true` so the spray faces the right way.
 
 ## Adding an evolution
 
