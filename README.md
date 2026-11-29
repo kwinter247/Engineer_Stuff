@@ -63,7 +63,7 @@ The user enters every value for each line. The app totals the PDP live. Pressing
 | 14 · Line 1 | E151: 350′ 1¾″ smooth bore | 50 | 133 | 0 | 0 | **183** |
 | 14 · Wye line | 200′ 2½″ to a gated wye, two 150′ 1¾″ smooth bores | 50 | 101 | 0 | 0 | **151** |
 | 15 | E152 relaying 200′ of 4″ to E150, which flows a 2″ tip deck gun (1000 gpm) | 0 | 45 | 20 | 0 | **65** |
-| 16 | E158 standpipe: 200′ 2½″ to the FDC, 75′ 1¾″ smooth bore one floor below grade | 50 | 40.5 | 0 | −5 | **85.5** |
+| 16 | E158 standpipe: 200′ 2½″ to the FDC, 75′ 1¾″ smooth bore two floors below grade | 50 | 40.5 | 0 | −10 | **80.5** |
 | 17 | E151, fed by E150 through 250′ of 4″, supplying a ladder through two 100′ 4″ lines, fog master stream 60′ up | 100 | 5 | 40 | 30 | **175** |
 | 18 · Deck gun | 2″ tip on E151, no hose, Stang gun | 80 | 0 | 25 | 0 | **105** |
 | 18 · Handline | 200′ 1¾″ smooth bore | 50 | 76 | 0 | 0 | **126** |
@@ -75,7 +75,7 @@ The user enters every value for each line. The app totals the PDP live. Pressing
 
 The evolutions come up in a random order each session. The order is kept for the session so a reload does not reshuffle mid-drill; a new tab or a new visit gets a new order. Evolution numbers in the app are positions in that session's order, not the fixed numbers in this table.
 
-Evolution 16: the nozzle is one floor below the pump, so elevation is subtracted: 5 psi per floor below ground. Evolutions 15 and 21 are relays: the pumping engine's PDP covers only the hose to the next engine's intake plus 20 psi pump to pump; the deck gun's nozzle pressure and Stang gun are the receiving engine's to pump. Evolution 17: E150's 250′ supply line is E151's intake and does not count toward E151's PDP.
+Evolution 16: the nozzle is two floors below the pump, so elevation is subtracted: 5 psi per floor below ground, 10 psi. The EL field has a − button because a phone's number keypad has no minus key. Evolutions 15 and 21 are relays: the pumping engine's PDP covers only the hose to the next engine's intake plus 20 psi pump to pump; the deck gun's nozzle pressure and Stang gun are the receiving engine's to pump. Evolution 17: E150's 250′ supply line is E151's intake and does not count toward E151's PDP.
 
 Evolution 11: the wye trunk carries both branches, 2 × 160 = 320 gpm, so the 2½″ loses (320 × 1) ÷ 10 − 10 = 22 per 100′, 44 for 200′; one 150′ branch adds 57. The wye is under 350 gpm, so no appliance loss. Engine PDP is the penetrating nozzle line, 164.75 (165 grades correct).
 

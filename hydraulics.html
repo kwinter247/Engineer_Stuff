@@ -288,6 +288,13 @@
   .term input::placeholder { color: #4B5361; font-weight: 500; }
   .term input:focus { border-color: var(--yellow); box-shadow: 0 0 0 3px rgba(245,193,46,.25); }
   .term input.wrong { border-color: var(--bad); box-shadow: 0 0 0 3px rgba(200,57,43,.3); }
+  .signed { display: grid; grid-template-columns: 34px 1fr; gap: 4px; }
+  .sign {
+    font-family: "IBM Plex Mono", ui-monospace, monospace; font-size: 22px; font-weight: 600; line-height: 1;
+    padding: 0; border-radius: 4px; border: 1px solid #3A414D; background: #0F1217; color: var(--panel-muted);
+  }
+  .sign[aria-pressed="true"] { background: var(--yellow); color: #1B1600; border-color: var(--yellow-deep); }
+  .term input.neg { color: var(--yellow); }
 
   .rule { border: 0; border-top: 2px solid var(--panel-muted); margin: 2px 0 0; }
   .engine { grid-column: 1 / -1; border-top: 2px solid var(--yellow); padding-top: 12px; margin-top: 4px; }
@@ -722,10 +729,10 @@
       }],
     },
     {
-      id: 'e16', title: 'Evolution 16', sub: 'E158 standpipe: 200′ 2½″ to the FDC, 75′ 1¾″ smooth bore in the basement', image: 'scene-basement.jpg',
+      id: 'e16', title: 'Evolution 16', sub: 'E158 standpipe: 200′ 2½″ to the FDC, 75′ 1¾″ smooth bore two floors below grade', image: 'scene-basement.jpg',
       lines: [{
-        name: 'Standpipe line', desc: '200′ 2½″ to the FDC → riser down → 75′ 1¾″ in the basement · smooth bore',
-        hose: [{ length: 200, size: '2.5' }, { length: 75, size: '1.75' }], nozzle: 'sb-175', appliance: 'none', basement: 1,
+        name: 'Standpipe line', desc: '200′ 2½″ to the FDC → riser down two levels → 75′ 1¾″ · smooth bore',
+        hose: [{ length: 200, size: '2.5' }, { length: 75, size: '1.75' }], nozzle: 'sb-175', appliance: 'none', basement: 2,
         // 2½″ from the panel to the FDC, down the riser, then the 1¾″ across the basement
         path: 'M 417 391 L 447 434 L 522 467 L 601 480 L 700 493 L 801 498 L 871 478 L 910 463 M 923 469 L 924 573 L 925 650 L 923 714 L 928 744 M 933 757 L 999 791 L 1093 813 L 1200 839 L 1278 853 L 1330 845',
         tip: [1372, 830], streamScale: .45, mask: '1285,795 1345,795 1350,875 1285,875',
@@ -934,8 +941,10 @@
         const id = `${t.key}-${i}`;
         html += `<div class="term">
           <span class="op" aria-hidden="true">${t.op}</span>
-          <label for="${id}"><b>${t.label}</b><small>${t.key === 'el' && (l.floor || l.basement) ? 'Elevation, 5 psi per floor' : t.desc}</small></label>
-          <input id="${id}" data-line="${i}" data-key="${t.key}" type="number" inputmode="decimal" step="any" placeholder="psi" autocomplete="off">
+          <label for="${id}"><b>${t.label}</b><small>${t.key === 'el' ? ((l.floor || l.basement) ? 'Elevation, 5 psi per floor' : t.desc) + ' · tap − if below the pump' : t.desc}</small></label>
+          ${t.key === 'el'
+            ? `<div class="signed"><button type="button" class="sign" data-line="${i}" aria-pressed="false" aria-label="Below grade: make elevation negative">−</button><input id="${id}" data-line="${i}" data-key="${t.key}" type="number" inputmode="decimal" step="any" placeholder="psi" autocomplete="off"></div>`
+            : `<input id="${id}" data-line="${i}" data-key="${t.key}" type="number" inputmode="decimal" step="any" placeholder="psi" autocomplete="off">`}
         </div>`;
       });
       html += `<hr class="rule">
@@ -948,6 +957,7 @@
       calc.append(stack);
       return {
         inputs: Object.fromEntries(TERMS.map(t => [t.key, stack.querySelector('#' + t.key + '-' + i)])),
+        sign: stack.querySelector('.sign'),
         total: stack.querySelector('#total-' + i),
         state: stack.querySelector('#state-' + i),
       };
@@ -965,12 +975,27 @@
       engineEl = eng.querySelector('#pdp-engine');
     }
     calc.querySelectorAll('input').forEach(inp => inp.addEventListener('input', onInput));
+    calc.querySelectorAll('.sign').forEach(btn => btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true';
+      btn.setAttribute('aria-pressed', String(on));
+      const inp = lineEls[Number(btn.dataset.line)].inputs.el;
+      inp.classList.toggle('neg', on);
+      onInput({ target: inp });
+      inp.focus();
+    }));
     const single = s.lines.length === 1;
     $('charge').innerHTML = (single ? 'Charge the line' : 'Charge the lines') + ' <kbd>Enter</kbd>';
     panelSub.textContent = s.lines.map(l => `${l.name}: ${hoseLabel(l)}`).join(' · ');
   }
 
-  function read(i, k) { const v = lineEls[i].inputs[k].value.trim(); return v === '' ? null : Number(v); }
+  // the phone keypad has no minus key, so the EL field carries a − button; a minus typed by hand still counts
+  function read(i, k) {
+    const v = lineEls[i].inputs[k].value.trim();
+    if (v === '') return null;
+    let n = Number(v);
+    if (k === 'el' && lineEls[i].sign && lineEls[i].sign.getAttribute('aria-pressed') === 'true' && n > 0) n = -n;
+    return n;
+  }
   function total(i) {
     const vals = TERMS.map(t => read(i, t.key));
     if (vals.some(v => v === null || Number.isNaN(v))) return null;
@@ -1063,7 +1088,8 @@
 
   function reset() {
     stopWater(); hideAlert();
-    calc.querySelectorAll('input').forEach(inp => { inp.value = ''; inp.classList.remove('wrong'); });
+    calc.querySelectorAll('input').forEach(inp => { inp.value = ''; inp.classList.remove('wrong', 'neg'); });
+    calc.querySelectorAll('.sign').forEach(btn => btn.setAttribute('aria-pressed', 'false'));
     lineGroups.forEach((g, i) => { g.classList.remove('charged'); setState(i, null); });
     hideVerdict(); work.classList.remove('show');
     hint.textContent = 'Enter all values, then press Enter.';
