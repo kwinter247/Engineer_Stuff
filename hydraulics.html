@@ -712,8 +712,9 @@
         path: 'M 742 268 L 701 319 L 649 358 L 563 374 L 481 373 L 422 362 L 351 344 L 287 314 L 244 286 L 224 268',
         tip: [98, 222], flip: true, mask: '125,175 240,175 240,340 125,340',
       }, {
-        name: 'Wye line', desc: '200′ 2½″ → gated wye → two 150′ 1¾″ · smooth bores',
-        hose: [{ length: 200, size: '2.5', trunk: true }, { length: 150, size: '1.75' }], branches: 2, nozzle: 'sb-175', appliance: 'gated-wye', elevationFt: 0,
+        name: 'Wye line', desc: '200′ 2½″ → gated wye → one 150′ 1¾″ · smooth bore',
+        // only one branch is flowing, so the same 160 gpm runs through both sections and the wye costs nothing
+        hose: [{ length: 200, size: '2.5' }, { length: 150, size: '1.75' }], nozzle: 'sb-175', appliance: 'gated-wye', elevationFt: 0,
         path: 'M 1194 333 L 1251 398 L 1352 463 L 1434 522 L 1461 598 L 1425 645 L 1380 700 L 1300 730 L 1227 730 L 1180 748 M 1150 760 L 1050 775 L 900 790 L 750 785 L 600 786 L 450 770 L 350 741 L 288 713 L 232 690',
         tip: [132, 665], flip: true, mask: '165,610 300,610 300,815 165,815',
       }],
