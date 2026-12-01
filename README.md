@@ -61,7 +61,7 @@ The user enters every value for each line. The app totals the PDP live. Pressing
 | 12 | E154: 400′ 4″ up 30′ to a Blitz with low pressure fog (55 psi, 500 gpm) | 55 | 20 | 0 | 15 | **90** |
 | 13 | E151 supplying a ladder through two 100′ 4″ lines, fog master stream (1000 gpm) 60′ up | 100 | 5 | 40 | 30 | **175** |
 | 14 · Line 1 | E151: 350′ 1¾″ smooth bore | 50 | 133 | 0 | 0 | **183** |
-| 14 · Wye line | 200′ 2½″ to a gated wye, two 150′ 1¾″ smooth bores | 50 | 101 | 0 | 0 | **151** |
+| 14 · Wye line | 200′ 2½″ to a gated wye, one 150′ 1¾″ smooth bore flowing | 50 | 69 | 0 | 0 | **119** |
 | 15 | E152 relaying 200′ of 4″ to E150, which flows a 2″ tip deck gun (1000 gpm) | 0 | 45 | 20 | 0 | **65** |
 | 16 | E158 standpipe: 200′ 2½″ to the FDC, 75′ 1¾″ smooth bore two floors below grade | 50 | 40.5 | 0 | −10 | **80.5** |
 | 17 | E151, fed by E150 through 250′ of 4″, supplying a ladder through two 100′ 4″ lines, fog master stream 60′ up | 100 | 5 | 40 | 30 | **175** |
@@ -74,6 +74,8 @@ The user enters every value for each line. The app totals the PDP live. Pressing
 | 22 · Wye line | 200′ 2½″ to a gated wye, two 150′ 1¾″ smooth bores | 50 | 101 | 0 | 0 | **151** |
 
 The evolutions come up in a random order each session. The order is kept for the session so a reload does not reshuffle mid-drill; a new tab or a new visit gets a new order. Evolution numbers in the app are positions in that session's order, not the fixed numbers in this table.
+
+Evolution 14: only one line is flowing off the wye, so the 2½″ carries 160 gpm (6 psi per 100′, 12 for 200′) plus 57 on the 1¾″, and the wye is under 350 gpm. Engine PDP is line 1, 183.
 
 Evolution 16: the nozzle is two floors below the pump, so elevation is subtracted: 5 psi per floor below ground, 10 psi. The EL field has a − button because a phone's number keypad has no minus key. Evolutions 15 and 21 are relays: the pumping engine's PDP covers only the hose to the next engine's intake plus 20 psi pump to pump; the deck gun's nozzle pressure and Stang gun are the receiving engine's to pump. Evolution 17: E150's 250′ supply line is E151's intake and does not count toward E151's PDP.
 
